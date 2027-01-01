@@ -24,6 +24,7 @@ A model can look finished in Blender and still go wrong in Roblox: too heavy to 
 | No geometry | Error | There is nothing to import. |
 | Scale or rotation not applied | Warning | Can change the imported size and normals. Parents count too. [How to apply](https://docs.blender.org/manual/en/latest/scene_layout/object/editing/apply.html) |
 | Pivot outside the model | Warning | The part may move and rotate around the wrong point. [How to set the origin](https://docs.blender.org/manual/en/latest/scene_layout/object/origin.html) |
+| More than one material or UV map on one mesh | Warning | Roblox allows [one of each per mesh](https://create.roblox.com/docs/art/modeling/texture-specifications). |
 
 The add-on only reports. **It never changes your model.**
 
@@ -46,7 +47,6 @@ Requires Blender 4.2 or newer. Tested on Blender 5.2.
 Not covered yet, and good places to start contributing:
 
 - Texture size and UDIM textures
-- Multiple materials or UV maps on one mesh
 - Holes and flipped normals
 - The lower triangle limit for avatar accessories
 

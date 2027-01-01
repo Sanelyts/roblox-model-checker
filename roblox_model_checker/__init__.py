@@ -46,6 +46,7 @@ def check_object(obj, depsgraph):
             return [("ERROR", "has no geometry")]
         mesh.calc_loop_triangles()
         triangles = len(mesh.loop_triangles)
+        uv_maps = len(mesh.uv_layers)
     finally:
         evaluated.to_mesh_clear()
 
@@ -63,6 +64,12 @@ def check_object(obj, depsgraph):
     margin = 0.01 * max(h - l for l, h in zip(lows, highs))
     if any(l - margin > 0 or h + margin < 0 for l, h in zip(lows, highs)):
         issues.append(("WARNING", "origin (pivot) is outside the model"))
+
+    materials = len({slot.material for slot in obj.material_slots if slot.material})
+    if materials > 1:
+        issues.append(("WARNING", f"{materials} materials (Roblox allows one per mesh)"))
+    if uv_maps > 1:
+        issues.append(("WARNING", f"{uv_maps} UV maps (Roblox allows one per mesh)"))
 
     issues += [("ERROR", message) for message in _missing_textures(obj)]
     return issues

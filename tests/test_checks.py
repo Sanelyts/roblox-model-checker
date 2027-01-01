@@ -63,6 +63,21 @@ obj = cube()
 obj.data.clear_geometry()
 expect(obj, "no geometry")
 
+obj = cube()
+obj.data.uv_layers.new(name="second")
+expect(obj, "2 UV maps")
+
+first, second = bpy.data.materials.new("first"), bpy.data.materials.new("second")
+obj = cube()
+obj.data.materials.append(first)
+obj.data.materials.append(second)
+expect(obj, "2 materials")
+
+obj = cube()
+for slot in (first, first, None):  # a repeated material and an empty slot are fine
+    obj.data.materials.append(slot)
+expect(obj)
+
 lost = bpy.data.images.new("lost", 4, 4)
 lost.source = "FILE"
 lost.filepath = "//does_not_exist.png"
