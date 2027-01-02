@@ -78,6 +78,21 @@ for slot in (first, first, None):  # a repeated material and an empty slot are f
     obj.data.materials.append(slot)
 expect(obj)
 
+ok_tex_mat = bpy.data.materials.new("ok_texture")
+ok_tex_mat.use_nodes = True
+add_image_node(ok_tex_mat.node_tree, bpy.data.images.new("ok_size", 4096, 4))
+obj = cube()
+obj.data.materials.append(ok_tex_mat)
+expect(obj)
+
+big_mat = bpy.data.materials.new("big_texture")
+big_mat.use_nodes = True
+add_image_node(big_mat.node_tree, bpy.data.images.new("big", 4097, 4))
+obj = cube()
+obj.data.materials.append(big_mat)
+expect(obj, "texture too big: big (4097x4)")
+assert checker.check_object(obj, bpy.context.evaluated_depsgraph_get())[0][0] == "WARNING"
+
 lost = bpy.data.images.new("lost", 4, 4)
 lost.source = "FILE"
 lost.filepath = "//does_not_exist.png"

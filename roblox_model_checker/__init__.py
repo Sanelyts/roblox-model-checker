@@ -6,6 +6,7 @@ import bpy
 from mathutils import Matrix
 
 MAX_TRIANGLES = 20_000  # Roblox limit per mesh
+MAX_TEXTURE_SIZE = 4096  # Roblox max supported texture resolution (4K)
 _results = None  # None until the first check, then [(level, object name, message)]
 
 
@@ -21,20 +22,27 @@ def _images(tree, seen):
             yield from _images(node.node_tree, seen)
 
 
-def _missing_textures(obj):
+def _texture_issues(obj):
     seen = set()
-    missing = set()
+    issues = set()
     for slot in obj.material_slots:
         if slot.material is None:
             continue
         for node, image in _images(slot.material.node_tree, seen):
             if image is None:
-                missing.add(f"image node '{node.name}' has no image")
+                issues.add(("ERROR", f"image node '{node.name}' has no image"))
             # shortcut: UDIM and movie textures are not checked, add them if someone needs it
-            elif image.source == "FILE" and not image.packed_file:
-                if not os.path.isfile(bpy.path.abspath(image.filepath, library=image.library)):
-                    missing.add(f"texture file not found: {image.name}")
-    return sorted(missing)
+            elif (
+                image.source == "FILE"
+                and not image.packed_file
+                and not os.path.isfile(bpy.path.abspath(image.filepath, library=image.library))
+            ):
+                issues.add(("ERROR", f"texture file not found: {image.name}"))
+            elif image.source in {"FILE", "GENERATED"}:
+                width, height = image.size
+                if width > MAX_TEXTURE_SIZE or height > MAX_TEXTURE_SIZE:
+                    issues.add(("WARNING", f"texture too big: {image.name} ({width}x{height})"))
+    return sorted(issues)
 
 
 def check_object(obj, depsgraph):
@@ -71,7 +79,7 @@ def check_object(obj, depsgraph):
     if uv_maps > 1:
         issues.append(("WARNING", f"{uv_maps} UV maps (Roblox allows one per mesh)"))
 
-    issues += [("ERROR", message) for message in _missing_textures(obj)]
+    issues += _texture_issues(obj)
     return issues
 
 
